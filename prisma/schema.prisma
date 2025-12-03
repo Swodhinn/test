@@ -1,0 +1,300 @@
+// Prisma Schema for Lumière Job Portal
+// A luxurious job portal connecting exceptional talent with visionary companies
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ================================
+// ENUMS
+// ================================
+
+enum UserRole {
+  SEEKER   // Job Seeker
+  VENDOR   // Company/Employer
+}
+
+enum JobType {
+  FULL_TIME
+  CONTRACT
+  FREELANCE
+  PART_TIME
+}
+
+enum ExperienceLevel {
+  JUNIOR
+  MID_LEVEL
+  SENIOR
+  LEAD
+  EXECUTIVE
+}
+
+enum JobStatus {
+  ACTIVE
+  CLOSED
+  DRAFT
+}
+
+enum ApplicationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+  WITHDRAWN
+}
+
+enum InvitationStatus {
+  PENDING
+  ACCEPTED
+  REJECTED
+}
+
+enum AvailabilityType {
+  FULL_TIME
+  PART_TIME
+  PROJECT_BASED
+  CONSULTING
+}
+
+enum NotificationType {
+  APPLICATION_RECEIVED
+  APPLICATION_ACCEPTED
+  APPLICATION_REJECTED
+  INVITATION_RECEIVED
+  JOB_POSTED
+  PROFILE_VIEWED
+  MESSAGE_RECEIVED
+}
+
+// ================================
+// CORE MODELS
+// ================================
+
+model User {
+  id            String         @id @default(cuid())
+  email         String         @unique
+  password      String
+  name          String
+  role          UserRole
+  avatar        String?
+  isVerified    Boolean        @default(false)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  
+  // Relations
+  seekerProfile SeekerProfile?
+  vendorProfile VendorProfile?
+  notifications Notification[]
+  
+  @@index([email])
+  @@index([role])
+}
+
+model SeekerProfile {
+  id              String              @id @default(cuid())
+  userId          String              @unique
+  bio             String?
+  title           String?             // e.g., "Senior Product Designer"
+  location        String?
+  hourlyRate      String?             // e.g., "$120/hr"
+  availability    AvailabilityType?
+  yearsExperience Int?
+  skills          String[]            // Array of skill names
+  portfolio       String?             // URL to portfolio
+  resume          String?             // URL to resume file
+  phone           String?
+  rating          Float               @default(0)
+  totalReviews    Int                 @default(0)
+  completedJobs   Int                 @default(0)
+  
+  // Relations
+  user            User                @relation(fields: [userId], references: [id], onDelete: Cascade)
+  applications    Application[]
+  savedJobs       SavedJob[]
+  hires           Hire[]
+  invitations     Invitation[]
+  
+  createdAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  
+  @@index([userId])
+  @@index([location])
+  @@index([availability])
+}
+
+model VendorProfile {
+  id              String         @id @default(cuid())
+  userId          String         @unique
+  companyName     String
+  companyBio      String?
+  industry        String?
+  website         String?
+  logo            String?
+  location        String?
+  companySize     String?        // e.g., "1-10", "11-50", "51-200"
+  founded         String?
+  
+  // Relations
+  user            User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  jobs            Job[]
+  hires           Hire[]
+  invitations     Invitation[]
+  
+  createdAt       DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  @@index([userId])
+  @@index([companyName])
+}
+
+// ================================
+// JOB MODELS
+// ================================
+
+model Job {
+  id              String            @id @default(cuid())
+  title           String
+  description     String
+  location        String
+  salary          String?           // e.g., "$140k - $180k" or "$120/hr"
+  type            JobType
+  experienceLevel ExperienceLevel?
+  requirements    String[]          // Array of requirement strings
+  skills          String[]          // Required skills
+  status          JobStatus         @default(ACTIVE)
+  views           Int               @default(0)
+  
+  // Relations
+  vendorId        String
+  vendor          VendorProfile     @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  applications    Application[]
+  savedBy         SavedJob[]
+  hires           Hire[]
+  invitations     Invitation[]
+  
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+  
+  @@index([vendorId])
+  @@index([status])
+  @@index([type])
+  @@index([location])
+  @@index([createdAt])
+}
+
+// ================================
+// APPLICATION & HIRING MODELS
+// ================================
+
+model Application {
+  id              String              @id @default(cuid())
+  jobId           String
+  seekerId        String
+  status          ApplicationStatus   @default(PENDING)
+  coverLetter     String?
+  proposedRate    String?
+  expectedSalary  String?
+  
+  // Relations
+  job             Job                 @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker          SeekerProfile       @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  
+  appliedAt       DateTime            @default(now())
+  updatedAt       DateTime            @updatedAt
+  
+  @@unique([jobId, seekerId])        // Prevent duplicate applications
+  @@index([jobId])
+  @@index([seekerId])
+  @@index([status])
+}
+
+model Hire {
+  id              String         @id @default(cuid())
+  jobId           String
+  seekerId        String
+  vendorId        String
+  rate            String?        // Agreed upon rate
+  startDate       DateTime?
+  endDate         DateTime?
+  contractDetails String?
+  isActive        Boolean        @default(true)
+  
+  // Relations
+  job             Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker          SeekerProfile  @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  vendor          VendorProfile  @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  
+  hiredAt         DateTime       @default(now())
+  updatedAt       DateTime       @updatedAt
+  
+  @@index([jobId])
+  @@index([seekerId])
+  @@index([vendorId])
+  @@index([isActive])
+}
+
+model Invitation {
+  id              String           @id @default(cuid())
+  jobId           String
+  seekerId        String
+  vendorId        String
+  status          InvitationStatus @default(PENDING)
+  message         String?
+  
+  // Relations
+  job             Job              @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker          SeekerProfile    @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  vendor          VendorProfile    @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  
+  invitedAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  
+  @@unique([jobId, seekerId])      // Prevent duplicate invitations
+  @@index([jobId])
+  @@index([seekerId])
+  @@index([vendorId])
+  @@index([status])
+}
+
+// ================================
+// UTILITY MODELS
+// ================================
+
+model SavedJob {
+  id              String         @id @default(cuid())
+  jobId           String
+  seekerId        String
+  
+  // Relations
+  job             Job            @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  seeker          SeekerProfile  @relation(fields: [seekerId], references: [id], onDelete: Cascade)
+  
+  savedAt         DateTime       @default(now())
+  
+  @@unique([jobId, seekerId])    // Prevent duplicate saves
+  @@index([seekerId])
+  @@index([jobId])
+}
+
+model Notification {
+  id              String             @id @default(cuid())
+  userId          String
+  type            NotificationType
+  title           String
+  message         String
+  link            String?
+  isRead          Boolean            @default(false)
+  
+  // Relations
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  createdAt       DateTime           @default(now())
+  
+  @@index([userId])
+  @@index([isRead])
+  @@index([createdAt])
+}

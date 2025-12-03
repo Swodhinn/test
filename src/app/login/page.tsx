@@ -14,40 +14,40 @@ export default function LoginPage() {
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    // Mock login - in real app, validate and auth
+    // Mock login
     if (role === 'vendor') {
-      router.push('/vendor/post-job');
+      router.push('/vendor/home');
     } else {
-      router.push('/seeker/jobs');
+      router.push('/seeker/home');
     }
   };
 
   return (
-    <div className="min-h-screen w-full flex items-center justify-center bg-[#050505] relative overflow-hidden p-4">
-       <Link href="/" className="absolute top-8 left-8 text-white/50 hover:text-white transition-colors flex items-center gap-2 z-20">
+    <div className="min-h-screen w-full flex items-center justify-center bg-[#fafafa] relative overflow-hidden p-4">
+       <Link href="/" className="absolute top-8 left-8 text-black/50 hover:text-black transition-colors flex items-center gap-2 z-20">
         <ArrowLeft className="w-4 h-4" /> Back to Home
       </Link>
 
       {/* Background Ambient */}
-      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-900/10 rounded-full blur-[100px]" />
-      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-900/10 rounded-full blur-[100px]" />
+      <div className="absolute top-0 right-0 w-[500px] h-[500px] bg-blue-100/50 rounded-full blur-[100px]" />
+      <div className="absolute bottom-0 left-0 w-[500px] h-[500px] bg-purple-100/50 rounded-full blur-[100px]" />
 
       <motion.div 
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
-        className="w-full max-w-md bg-white/5 border border-white/10 backdrop-blur-xl rounded-3xl p-8 md:p-12 z-10"
+        className="w-full max-w-md bg-white border border-black/5 shadow-2xl shadow-black/5 rounded-3xl p-8 md:p-12 z-10"
       >
         <div className="mb-8 text-center">
-          <h2 className="text-3xl font-light tracking-tighter text-white mb-2">Welcome Back</h2>
-          <p className="text-white/40 text-sm">Enter your credentials to access your space</p>
+          <h2 className="text-3xl font-light tracking-tighter text-black mb-2">Welcome Back</h2>
+          <p className="text-black/40 text-sm">Enter your credentials to access your space</p>
         </div>
 
-        <div className="flex p-1 bg-white/5 rounded-full mb-8">
+        <div className="flex p-1 bg-[#f5f5f5] rounded-full mb-8">
           <button
             onClick={() => setRole('seeker')}
             className={`flex-1 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-              role === 'seeker' ? 'bg-white text-black shadow-lg' : 'text-white/50 hover:text-white'
+              role === 'seeker' ? 'bg-white text-black shadow-sm' : 'text-black/40 hover:text-black'
             }`}
           >
             Job Seeker
@@ -55,7 +55,7 @@ export default function LoginPage() {
           <button
             onClick={() => setRole('vendor')}
             className={`flex-1 py-2 rounded-full text-sm font-medium transition-all duration-300 ${
-              role === 'vendor' ? 'bg-white text-black shadow-lg' : 'text-white/50 hover:text-white'
+              role === 'vendor' ? 'bg-white text-black shadow-sm' : 'text-black/40 hover:text-black'
             }`}
           >
             Vendor
@@ -64,29 +64,29 @@ export default function LoginPage() {
 
         <form onSubmit={handleLogin} className="space-y-6">
           <div className="space-y-2">
-            <label className="text-xs uppercase tracking-wider text-white/40 ml-1">Email</label>
+            <label className="text-xs uppercase tracking-wider text-black/40 ml-1">Email</label>
             <input 
               type="email" 
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white/30 transition-colors"
+              className="w-full bg-[#fafafa] border border-[#e5e5e5] rounded-xl px-4 py-3 text-black focus:outline-none focus:border-black/20 transition-colors"
               placeholder="name@example.com"
             />
           </div>
           <div className="space-y-2">
-             <label className="text-xs uppercase tracking-wider text-white/40 ml-1">Password</label>
+             <label className="text-xs uppercase tracking-wider text-black/40 ml-1">Password</label>
             <input 
               type="password" 
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-white focus:outline-none focus:border-white/30 transition-colors"
+              className="w-full bg-[#fafafa] border border-[#e5e5e5] rounded-xl px-4 py-3 text-black focus:outline-none focus:border-black/20 transition-colors"
               placeholder="••••••••"
             />
           </div>
 
           <button 
             type="submit"
-            className="w-full bg-white text-black rounded-xl py-4 font-medium hover:bg-white/90 transition-colors mt-4"
+            className="w-full bg-black text-white rounded-xl py-4 font-medium hover:bg-black/90 transition-colors mt-4 shadow-lg shadow-black/10"
           >
             Sign In
           </button>
@@ -95,4 +95,3 @@ export default function LoginPage() {
     </div>
   );
 }
-
