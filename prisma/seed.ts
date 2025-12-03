@@ -1,6 +1,17 @@
+import 'dotenv/config';
 import { PrismaClient } from '@prisma/client';
+import { PrismaPg } from '@prisma/adapter-pg';
+import { Pool } from 'pg';
 
-const prisma = new PrismaClient();
+const connectionString = process.env.DATABASE_URL;
+
+if (!connectionString) {
+  throw new Error('DATABASE_URL environment variable is not set');
+}
+
+const pool = new Pool({ connectionString });
+const adapter = new PrismaPg(pool);
+const prisma = new PrismaClient({ adapter });
 
 async function main() {
   console.log('🌱 Starting database seed...');
@@ -174,7 +185,7 @@ async function main() {
     data: {
       userId: vendorUser1.id,
       companyName: 'Linear',
-      companyBio: 'Linear is the issue tracking tool you'll enjoy using. Designed for high-performance teams, with workflows that adapt to your needs.',
+      companyBio: 'Linear is the issue tracking tool you\'ll enjoy using. Designed for high-performance teams, with workflows that adapt to your needs.',
       industry: 'Software',
       website: 'https://linear.app',
       location: 'Remote',

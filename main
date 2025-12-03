@@ -1,0 +1,20 @@
+500 Can't connect to -:80 (Name or service not known)
+Content-Type: text/plain
+Client-Date: Wed, 03 Dec 2025 12:51:03 GMT
+Client-Warning: Internal response
+
+404 Not Found
+Connection: close
+Date: Wed, 03 Dec 2025 12:51:05 GMT
+Server: nginx/1.24.0 (Ubuntu)
+Content-Length: 162
+Content-Type: text/html
+Client-Date: Wed, 03 Dec 2025 12:51:05 GMT
+Client-Peer: 216.232.49.38:80
+Client-Response-Num: 1
+
+500 Can't connect to 64c951b:80 (Temporary failure in name resolution)
+Content-Type: text/plain
+Client-Date: Wed, 03 Dec 2025 12:51:07 GMT
+Client-Warning: Internal response
+
