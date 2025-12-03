@@ -11,7 +11,8 @@ import type {
   ExperienceLevel, 
   JobStatus, 
   ApplicationStatus,
-  UserRole 
+  UserRole,
+  AvailabilityType
 } from '@prisma/client';
 
 // ================================
@@ -315,7 +316,7 @@ export async function updateSeekerProfile(
     title: string;
     location: string;
     hourlyRate: string;
-    availability: string;
+    availability: AvailabilityType;
     yearsExperience: number;
     skills: string[];
     portfolio: string;
@@ -334,7 +335,7 @@ export async function searchSeekers(filters?: {
   location?: string;
   minRate?: number;
   maxRate?: number;
-  availability?: string;
+  availability?: AvailabilityType;
 }) {
   return prisma.seekerProfile.findMany({
     where: {
@@ -345,6 +346,9 @@ export async function searchSeekers(filters?: {
       }),
       ...(filters?.location && {
         location: { contains: filters.location, mode: 'insensitive' },
+      }),
+      ...(filters?.availability && {
+        availability: filters.availability,
       }),
     },
     include: {
