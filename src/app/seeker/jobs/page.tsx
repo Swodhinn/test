@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { useState } from 'react';
 import { MapPin, DollarSign, ArrowRight, LayoutGrid, List, Clock, Building2 } from 'lucide-react';
+import { Pagination } from '@/components/ui/Pagination';
 import { FilterSidebar } from '@/components/jobs/FilterSidebar';
 
 const JOBS = [
@@ -65,6 +66,14 @@ const JOBS = [
 
 export default function JobSeekerJobsPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 4;
+  
+  const totalPages = Math.ceil(JOBS.length / ITEMS_PER_PAGE);
+  const currentJobs = JOBS.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <motion.div
@@ -103,7 +112,7 @@ export default function JobSeekerJobsPage() {
         <div className="flex-1">
           {viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {JOBS.map((job, i) => (
+              {currentJobs.map((job, i) => (
                 <motion.div
                   key={job.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -146,7 +155,7 @@ export default function JobSeekerJobsPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {JOBS.map((job, i) => (
+              {currentJobs.map((job, i) => (
                 <motion.div
                   key={job.id}
                   initial={{ opacity: 0, y: 10 }}
@@ -201,6 +210,12 @@ export default function JobSeekerJobsPage() {
               ))}
             </div>
           )}
+          
+          <Pagination 
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </div>
     </motion.div>

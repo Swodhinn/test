@@ -3,6 +3,8 @@
 import { motion } from 'framer-motion';
 import { MapPin, DollarSign, Users, Clock, Eye, Edit3, Trash2, ExternalLink } from 'lucide-react';
 import Link from 'next/link';
+import { useState } from 'react';
+import { Pagination } from '@/components/ui/Pagination';
 
 const MY_POSTINGS = [
   { 
@@ -44,6 +46,15 @@ const MY_POSTINGS = [
 ];
 
 export default function VendorHomePage() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 2;
+  
+  const totalPages = Math.ceil(MY_POSTINGS.length / ITEMS_PER_PAGE);
+  const currentPostings = MY_POSTINGS.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
   return (
     <motion.div
       initial={{ opacity: 0, y: 20 }}
@@ -65,7 +76,7 @@ export default function VendorHomePage() {
       </header>
 
       <div className="grid gap-6">
-        {MY_POSTINGS.map((job, i) => (
+        {currentPostings.map((job, i) => (
           <motion.div
             key={job.id}
             initial={{ opacity: 0, y: 20 }}
@@ -132,6 +143,12 @@ export default function VendorHomePage() {
           </motion.div>
         ))}
       </div>
+      
+      <Pagination 
+        currentPage={currentPage}
+        totalPages={totalPages}
+        onPageChange={setCurrentPage}
+      />
     </motion.div>
   );
 }

@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Search, User, LogOut, Menu, Home } from 'lucide-react';
+import { Search, User, LogOut, Menu, Home, MessageSquare } from 'lucide-react';
 
 interface SidebarProps {
   isOpen: boolean;
@@ -16,6 +16,7 @@ export const Sidebar = ({ isOpen, onToggle }: SidebarProps) => {
   const navItems = [
     { href: '/seeker/home', label: 'Home', icon: Home },
     { href: '/seeker/jobs', label: 'Find Work', icon: Search },
+    { href: '/seeker/messages', label: 'Messages', icon: MessageSquare },
     { href: '/seeker/profile', label: 'Profile', icon: User },
   ];
 

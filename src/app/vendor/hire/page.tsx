@@ -1,6 +1,7 @@
 'use client';
 
 import { motion } from 'framer-motion';
+import { Pagination } from '@/components/ui/Pagination';
 import { TalentFilterSidebar } from '@/components/vendor/TalentFilterSidebar';
 import { MapPin, DollarSign, Clock, ArrowRight, Star, ShieldCheck, LayoutGrid, List } from 'lucide-react';
 import { useState } from 'react';
@@ -62,6 +63,14 @@ const TALENTS = [
 
 export default function HireTalentPage() {
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('list');
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 2;
+  
+  const totalPages = Math.ceil(TALENTS.length / ITEMS_PER_PAGE);
+  const currentTalents = TALENTS.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
 
   return (
     <motion.div
@@ -100,7 +109,7 @@ export default function HireTalentPage() {
         <div className="flex-1">
           {viewMode === 'grid' ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {TALENTS.map((talent, i) => (
+              {currentTalents.map((talent, i) => (
                 <motion.div
                   key={talent.id}
                   initial={{ opacity: 0, y: 20 }}
@@ -157,7 +166,7 @@ export default function HireTalentPage() {
             </div>
           ) : (
             <div className="space-y-4">
-              {TALENTS.map((talent, i) => (
+              {currentTalents.map((talent, i) => (
                 <motion.div
                   key={talent.id}
                   initial={{ opacity: 0, y: 10 }}
@@ -220,6 +229,12 @@ export default function HireTalentPage() {
               ))}
             </div>
           )}
+          
+          <Pagination 
+            currentPage={currentPage}
+            totalPages={totalPages}
+            onPageChange={setCurrentPage}
+          />
         </div>
       </div>
     </motion.div>

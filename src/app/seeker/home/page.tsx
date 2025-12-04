@@ -104,35 +104,65 @@ const JobRow = ({ job }: { job: typeof RECOMMENDED_JOBS[0] }) => {
   );
 };
 
+import { RightSidebar } from '@/components/seeker/RightSidebar';
+import { useState } from 'react';
+import { Pagination } from '@/components/ui/Pagination';
+
 export default function SeekerHomePage() {
+  const [currentPage, setCurrentPage] = useState(1);
+  const ITEMS_PER_PAGE = 3;
+  
+  const totalPages = Math.ceil(RECOMMENDED_JOBS.length / ITEMS_PER_PAGE);
+  const currentJobs = RECOMMENDED_JOBS.slice(
+    (currentPage - 1) * ITEMS_PER_PAGE,
+    currentPage * ITEMS_PER_PAGE
+  );
+
   return (
-    <div className="max-w-5xl mx-auto py-8">
-      <motion.div
-        initial={{ opacity: 0, y: 20 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.6 }}
-        className="mb-10"
-      >
-        <h1 className="text-3xl font-light tracking-tight text-black mb-2">Welcome back, Jane</h1>
-        <p className="text-black/40">Here are some opportunities curated just for you.</p>
-      </motion.div>
+    <div className="max-w-7xl mx-auto py-8">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        {/* Main Content */}
+        <div className="lg:col-span-8">
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+            className="mb-10"
+          >
+            <h1 className="text-3xl font-light tracking-tight text-black mb-2">Welcome back, Jane</h1>
+            <p className="text-black/40">Here are some opportunities curated just for you.</p>
+          </motion.div>
 
-      <section>
-        <div className="flex items-center justify-between mb-6">
-          <h2 className="text-xl font-medium text-black">Jobs you might like</h2>
-          <Link href="/seeker/jobs" className="text-sm text-black/40 hover:text-black transition-colors flex items-center gap-1">
-            View all <ArrowRight className="w-3 h-3" />
-          </Link>
+          <section>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="text-xl font-medium text-black">Jobs you might like</h2>
+              <Link href="/seeker/jobs" className="text-sm text-black/40 hover:text-black transition-colors flex items-center gap-1">
+                View all <ArrowRight className="w-3 h-3" />
+              </Link>
+            </div>
+
+            <div className="space-y-4">
+              {currentJobs.map((job) => (
+                <JobRow key={job.id} job={job} />
+              ))}
+            </div>
+            
+            <Pagination 
+              currentPage={currentPage}
+              totalPages={totalPages}
+              onPageChange={setCurrentPage}
+            />
+          </section>
         </div>
 
-        <div className="space-y-4">
-          {RECOMMENDED_JOBS.map((job) => (
-            <JobRow key={job.id} job={job} />
-          ))}
+        {/* Right Sidebar */}
+        <div className="hidden lg:block lg:col-span-4">
+          <RightSidebar />
         </div>
-      </section>
+      </div>
     </div>
   );
 }
+
 
 

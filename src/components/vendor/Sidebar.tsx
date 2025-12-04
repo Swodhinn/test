@@ -3,7 +3,7 @@
 import { motion } from 'framer-motion';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { Home, PlusCircle, UserSearch, LogOut, Menu } from 'lucide-react';
+import { Home, PlusCircle, UserSearch, LogOut, Menu, MessageSquare } from 'lucide-react';
 
 interface VendorSidebarProps {
   isOpen: boolean;
@@ -15,6 +15,7 @@ export const VendorSidebar = ({ isOpen, onToggle }: VendorSidebarProps) => {
 
   const navItems = [
     { href: '/vendor/home', label: 'Home', icon: Home },
+    { href: '/vendor/messages', label: 'Messages', icon: MessageSquare },
     { href: '/vendor/post-job', label: 'Post Job', icon: PlusCircle },
     { href: '/vendor/hire', label: 'Hire Talent', icon: UserSearch },
   ];
