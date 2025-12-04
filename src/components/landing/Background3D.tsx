@@ -1,7 +1,7 @@
 'use client';
 
 import { Canvas, useFrame } from '@react-three/fiber';
-import { useRef } from 'react';
+import { useRef, useState, useEffect, Suspense } from 'react';
 import { Group, Vector3 } from 'three';
 import { Environment, Float, MeshDistortMaterial, Stars } from '@react-three/drei';
 
@@ -64,19 +64,36 @@ function Scene() {
 }
 
 export const Background3D = () => {
-  return (
-    <div className="absolute inset-0 h-full w-full overflow-hidden bg-[#fafafa]">
-      <Canvas camera={{ position: [0, 0, 6], fov: 45 }}>
-        <Environment preset="studio" />
-        <ambientLight intensity={0.8} />
-        <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
-        <pointLight position={[-10, -10, -10]} intensity={0.5} />
-        
-        {/* Subtle Stars for depth, very faint */}
-        <Stars radius={100} depth={50} count={1000} factor={4} saturation={0} fade speed={1} />
+  const [mounted, setMounted] = useState(false);
 
-        <Scene />
-      </Canvas>
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  if (!mounted) {
+    return <div className="absolute inset-0 bg-[#fafafa]" style={{ zIndex: 0 }} />;
+  }
+
+  return (
+    <div className="absolute inset-0 h-full w-full overflow-hidden pointer-events-none" style={{ zIndex: 0 }}>
+      <Suspense fallback={<div className="absolute inset-0 bg-[#fafafa]" />}>
+        <Canvas 
+          camera={{ position: [0, 0, 6], fov: 45 }} 
+          style={{ pointerEvents: 'none' }}
+          dpr={[1, 2]}
+          gl={{ antialias: true, alpha: true }}
+        >
+          <Environment preset="studio" />
+          <ambientLight intensity={0.8} />
+          <spotLight position={[10, 10, 10]} angle={0.15} penumbra={1} intensity={1} />
+          <pointLight position={[-10, -10, -10]} intensity={0.5} />
+          
+          {/* Subtle Stars for depth, very faint */}
+          <Stars radius={100} depth={50} count={1000} factor={4} saturation={0} fade speed={1} />
+
+          <Scene />
+        </Canvas>
+      </Suspense>
     </div>
   );
 };

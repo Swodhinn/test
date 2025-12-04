@@ -7,10 +7,10 @@ import { Background3D } from './Background3D';
 
 export const Hero = () => {
   return (
-    <section className="relative w-full h-screen flex flex-col items-center justify-center overflow-hidden">
+    <section className="relative w-full h-screen flex flex-col items-center justify-center overflow-hidden bg-[#fafafa]">
       <Background3D />
       
-      <div className="relative z-10 flex flex-col items-center text-center max-w-4xl px-4">
+      <div className="relative z-10 flex flex-col items-center text-center max-w-4xl px-4" style={{ zIndex: 10 }}>
         <motion.h1
           initial={{ opacity: 0, y: 20 }}
           animate={{ opacity: 1, y: 0 }}
